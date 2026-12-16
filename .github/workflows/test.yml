@@ -1,0 +1,17 @@
+name: Wedding checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PHP
+        run: sudo apt-get update && sudo apt-get install -y php-cli php-sqlite3
+      - name: Lint
+        run: find app public tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Database tests
+        run: php tests/schema.php
