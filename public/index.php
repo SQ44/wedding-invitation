@@ -49,14 +49,13 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--show);font-weight:400;line-height
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border:1px solid transparent;border-radius:6px;background:var(--gold);color:var(--ink);font:700 16px/1.3 system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;white-space:normal}.btn:hover{background:#ffcf62}.btn.secondary{background:transparent;border-color:currentColor;color:inherit}
 .link{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:4px;text-decoration-thickness:2px}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:12px var(--pad);background:var(--plum);color:white;border-bottom:1px solid #ffffff30}.monogram{font:400 26px/1 var(--show);color:var(--gold);text-decoration:none}.nav ul{display:flex;flex-wrap:wrap;gap:4px clamp(10px,3vw,32px);margin:0;padding:0;list-style:none}.nav li a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:15px}.nav li a:hover{text-decoration:underline}
-.hero{display:grid;background:var(--plum);color:var(--white);grid-template-columns:minmax(0,1fr)}
-.hero .pic{order:1;overflow:hidden}.hero picture{display:block;height:100%}.hero .pic img{height:clamp(260px,78vw,480px);object-fit:cover;object-position:50% 26%}
+.hero{display:grid;align-items:center;background:var(--plum);color:var(--white);grid-template-columns:minmax(0,1fr);max-width:1440px;margin:0 auto}
+.hero .pic{order:1;width:100%;max-width:540px;margin:0 auto;padding:0 var(--pad) 28px}.hero picture{display:block}.hero .pic img{width:100%;height:auto;object-fit:contain;border-radius:8px}
 .hero .say{order:0;align-self:center;padding:clamp(28px,5vw,64px) var(--pad)}
 .hero .kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-weight:650;font-size:13px;margin-bottom:14px}
 .hero h1{font-size:clamp(42px,8vw,88px);color:var(--gold);margin-bottom:10px;line-height:1.04;overflow-wrap:anywhere}
 .hero .who{font-family:var(--show);font-size:clamp(24px,4vw,34px);line-height:1.2}.hero .when{font-size:clamp(16px,2vw,20px);margin-top:18px}.hero .go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}.hero .go .link{color:white}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:clamp(540px,65vw,700px)}.hero .pic{order:0;position:relative;align-self:stretch}.hero .pic picture{position:absolute;inset:0}.hero .pic img{height:100%;object-position:50% 22%}.hero .say{order:1}.hero h1{font-size:clamp(52px,6vw,86px)}}
-.weave{display:block;width:100%;height:42px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);padding:clamp(28px,4vw,60px) var(--pad)}.hero .pic{order:0;max-width:600px;padding:0}.hero .say{order:1;padding:20px 0}.hero h1{font-size:clamp(48px,5vw,80px)}}
 .note{background:var(--white);padding:clamp(30px,5vw,72px) var(--pad);text-align:center}.note p{font:400 clamp(25px,4vw,46px)/1.2 var(--show);max-width:930px;margin:auto}
 .section-heading{background:var(--sand);padding:32px var(--pad) 18px;font-size:clamp(32px,4vw,48px);text-align:center}
 .day{display:grid;background:var(--sand)}.stop{display:flex;flex-direction:column}.stop picture{display:block}.stop img{aspect-ratio:16/10;object-fit:cover}.stop:first-child img{object-position:50% 45%}.stop:last-child img{object-position:50% 78%}
@@ -108,19 +107,8 @@ footer{color:white;padding:22px var(--pad);font-size:14px}
 <a class="btn secondary" href="#events">View wedding details</a>
 </div>
 </div>
-<div class="pic"><picture><?php if(is_file(__DIR__.'/../img/couple.webp')): ?><source type="image/webp" srcset="/img/couple.webp"><?php endif; ?><img src="/img/couple.jpg" fetchpriority="high" decoding="async" width="800" height="813" alt="Prudence and Namataa smiling together on the beach"></picture></div>
+<div class="pic"><picture><?php if(is_file(__DIR__.'/../img/couple.webp')): ?><source media="(max-width: 899px)" type="image/webp" srcset="/img/couple.webp"><?php endif; ?><img src="/img/couple.jpg" fetchpriority="high" decoding="async" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></picture></div>
 </header>
-<svg class="weave" aria-hidden="true">
-  <defs><pattern id="w" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="scale(0.5833333333)">
-    <rect width="72" height="72" fill="#d2341a"/>
-    <rect width="72" height="8" fill="#5b2a86"/><rect y="64" width="72" height="8" fill="#5b2a86"/>
-    <rect y="8" width="72" height="4" fill="#f6b62f"/><rect y="60" width="72" height="4" fill="#f6b62f"/>
-    <path d="M0 36 18 16 36 36 54 16 72 36 54 56 36 36 18 56Z" fill="#0f6f74"/>
-    <path d="M9 36 18 26 27 36 18 46ZM45 36 54 26 63 36 54 46Z" fill="#f6b62f"/>
-    <path d="M14 36h8M50 36h8" stroke="#2b0f2c" stroke-width="3"/>
-    <path d="M30 12h12l-6 8ZM30 60h12l-6-8ZM-6 12H6l-6 8ZM-6 60H6l-6-8ZM66 12h12l-6 8ZM66 60h12l-6-8Z" fill="#fff"/>
-  </pattern></defs><rect width="100%" height="42" fill="url(#w)"/>
-</svg>
 <section class="note"><p>We’re getting married, and we would love to celebrate with you!</p></section>
 <section class="count" aria-labelledby="ch"><h2 id="ch">The wedding starts in</h2>
 <div class="clock" id="clock" role="timer" aria-live="off">
