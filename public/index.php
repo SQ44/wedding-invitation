@@ -18,7 +18,7 @@ if ($token !== '') {
  }
  if(isset($_GET['calendar']) && (int)$invite['attendance']>0){
   header('Content-Type: text/calendar; charset=utf-8'); header('Content-Disposition: attachment; filename="wedding.ics"');
-  echo "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Wedding//Invitation//EN\r\nBEGIN:VEVENT\r\nUID:wedding-20270102@prudence.namataa.xyz\r\nDTSTAMP:".gmdate('Ymd\\THis\\Z')."\r\nDTSTART:20270102T083000Z\r\nSUMMARY:Prudence & Namataa Wedding\r\nLOCATION:Ranchdale Kingdom Hall\\, Lusaka\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";exit;
+  echo "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Wedding//Invitation//EN\r\nBEGIN:VEVENT\r\nUID:wedding-20270102@prudence.namataa.xyz\r\nDTSTAMP:".gmdate('Ymd\\THis\\Z')."\r\nDTSTART:20270102T083000Z\r\nSUMMARY:Prudence & Namataa Wedding\r\nLOCATION:Obama Kingdom Hall\\, Lusaka\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";exit;
  }
 }
 $deadlineRaw=getenv('WEDDING_RSVP_DEADLINE');
@@ -72,7 +72,7 @@ $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
 <?php else: ?><p>RSVP has closed. Please contact the organiser if your plans change.</p><?php endif; ?>
 <?php if($deadlineAt!==false): ?><p class="deadline">RSVP deadline: <?= e((new DateTimeImmutable('@'.$deadlineAt))->setTimezone(new DateTimeZone('Africa/Lusaka'))->format('j F Y, g:i A')) ?> (Zambia time).</p><?php endif; ?>
 <?php if((int)$invite['attendance']>0): ?>
-<div class="calendar"><a class="btn secondary" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T083000Z&amp;location=Ranchdale%20Kingdom%20Hall%2C%20Lusaka" target="_blank" rel="noopener noreferrer">Google Calendar</a></div>
+<div class="calendar"><a class="btn secondary" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T083000Z&amp;location=Obama%20Kingdom%20Hall%2C%20Lusaka" target="_blank" rel="noopener noreferrer">Google Calendar</a></div>
 <?php endif; ?>
 </section>
 <?php else: ?>
@@ -92,7 +92,7 @@ $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
 <div class="programme" aria-label="Wedding day programme"><a href="#wedding-talk"><time datetime="2027-01-02T10:30:00+02:00">10:30 AM</time><span>Wedding talk</span></a><a href="#luncheon"><strong><?= e($luncheonTime) ?></strong><span>Send-off luncheon</span></a></div>
 <div class="day">
 <article id="wedding-talk" class="stop"><picture><?php if(is_file(__DIR__.'/../img/hall.webp')): ?><source type="image/webp" srcset="/img/hall.webp"><?php endif; ?><img src="/img/hall.jpg" loading="lazy" decoding="async" width="800" height="863" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door"></picture>
-<div><h3>Wedding talk</h3><p class="venue">Ranchdale Kingdom Hall of Jehovah’s Witnesses</p><p>Chelstone Obama, Lusaka, Zambia</p><p class="time">10:30 AM · Saturday, 2 January 2027</p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.34517423712974%2C28.37476034626682">Get directions to Kingdom Hall</a></div></article>
+<div><h3>Wedding talk</h3><p class="venue">Obama Kingdom Hall of Jehovah’s Witnesses</p><p>Chelstone Obama, Lusaka, Zambia</p><p class="time">10:30 AM · Saturday, 2 January 2027</p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.34517423712974%2C28.37476034626682">Get directions to Kingdom Hall</a></div></article>
 <article id="luncheon" class="stop"><picture><?php if(is_file(__DIR__.'/../img/luncheon.webp')): ?><source type="image/webp" srcset="/img/luncheon.webp"><?php endif; ?><img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="800" height="1003" alt="Long white tables dressed with white roses, gold chairs and draped curtains"></picture>
 <div><h3>Send-off luncheon</h3><p class="venue">Glochi Events Centre</p><p>Chalala, Lusaka, Zambia</p><p class="time"><?= $luncheonTime!==''?e($luncheonTime):'Starting time to be confirmed' ?></p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.4568283%2C28.3655139">Get directions to Glochi Events Centre</a></div></article>
 </div></section>

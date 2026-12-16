@@ -17,6 +17,7 @@ status(){ curl -sS -o "$tmp/body" -w '%{http_code}' "$@"; }
 csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head -1; }
 [[ $(status "$base/") == 200 ]]
 grep -q "Guest assistance" "$tmp/body"
+grep -q "Obama Kingdom Hall" "$tmp/body"
 grep -q '/assets/wedding.css?v=' "$tmp/body"
 if grep -q '<a href="#rsvp">RSVP</a>\|<summary>How do I RSVP?' "$tmp/body"; then exit 1; fi
 [[ $(status "$base/assets/wedding.css") == 200 ]]
@@ -43,6 +44,7 @@ grep -q 'Update response' "$tmp/body"
 php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if((int)$d->query("SELECT attendance FROM invitations")->fetchColumn()!==2||(int)$d->query("SELECT COUNT(*) FROM responses")->fetchColumn()!==4)exit(1);'
 [[ $(status -b "$tmp/cookies" "$url&calendar=1") == 200 ]]
 grep -q 'DTSTART:20270102T083000Z' "$tmp/body"
+grep -q 'LOCATION:Obama Kingdom Hall' "$tmp/body"
 [[ $(status -c "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
 grep -q 'Administrator sign in' "$tmp/body"
 grep -q '/assets/admin.css?v=' "$tmp/body"
