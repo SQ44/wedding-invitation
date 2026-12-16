@@ -115,7 +115,7 @@ html{scroll-padding-top:88px}
 </head>
 <body>
 <a class="skip" href="#main">Skip to invitation</a>
-<nav class="nav" aria-label="Invitation navigation"><a class="monogram" href="#main" aria-label="Prudence and Namataa — home">P &amp; N</a><div id="react-menu"></div><ul id="invitation-links"><li><a href="#events">Events</a></li><li><a href="#rsvp">RSVP</a></li><li><a href="#guest-help">Guest help</a></li></ul></nav>
+<nav class="nav" aria-label="Invitation navigation"><a class="monogram" href="#main" aria-label="Prudence and Namataa — home">P &amp; N</a><div id="react-menu"></div><ul id="invitation-links"><li><a href="#events">Events</a></li><li><a href="#guest-help">Guest help</a></li></ul></nav>
 <main id="main">
 <header class="hero">
 <div class="say">
@@ -169,7 +169,6 @@ html{scroll-padding-top:88px}
 <section class="assistance" id="guest-help" aria-labelledby="help-heading"><h2 id="help-heading">Guest assistance</h2>
 <p>For help with your invitation or questions about the wedding, please contact our organiser, Br Siwale Godfrey.</p>
 <?php if($whatsapp!==''): ?><a class="btn" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener noreferrer">WhatsApp the organiser</a><?php else: ?><p style="margin-top:10px">If you do not have the organiser’s contact details, reply to the person who sent your invitation.</p><?php endif; ?>
-<details><summary>How do I RSVP?</summary><p>Open your personalised invitation link, select the number of invited guests attending (or decline), and save your response. Your saved response will be shown on the invitation.</p></details>
 <details><summary>I have lost my invitation link. What should I do?</summary><p>Ask the organiser or the person who invited you to resend your personalised link. Please do not share someone else’s link.</p></details>
 <details><summary>Can I change my response?</summary><p>Yes. Reopen your own invitation link to update your attendance before the RSVP deadline, if one is set. After it closes, contact the organiser.</p></details>
 <details><summary>Where are the venues?</summary><p>Use the directions links in the <a href="#events">event details</a>. For questions about parking or dress code, please contact the organiser.</p></details>
