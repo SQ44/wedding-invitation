@@ -67,11 +67,55 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--show);font-weight:400;line-height
 footer{background:var(--ink);color:var(--white);padding:22px var(--pad);font-size:14px}
 @media(max-width:360px){.nav{gap:4px 10px}.nav ul{gap:6px}.nav li a{font-size:13px}.hero .go .btn{width:100%}.clock span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Refined invitation layout; native PHP markup remains usable without JavaScript. */
+:root{--green:#e1edda;--soft:#f4f8f1;--forest:#294330;--line:#c9d8c2}
+body{background:var(--soft)}
+.nav{position:sticky;top:0;z-index:10;padding-block:8px;background:#fffffff5;backdrop-filter:blur(15px)}
+.monogram{font-size:28px;letter-spacing:.06em}
+#react-menu{display:none}.menu-toggle{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:600 15px/1.2 system-ui;color:var(--ink);cursor:pointer}
+.hero{border:0;max-width:1440px;position:relative;isolation:isolate;background:radial-gradient(ellipse at 90% 0%,#f9fcf6 0%,transparent 62%),var(--green);border-radius:0 0 36px 36px}
+.hero .pic img{border:8px solid #fff;box-shadow:0 16px 42px #243f2920;border-radius:18px}
+.hero .kicker{font-size:13px;letter-spacing:.2em}
+.hero h1{font-size:clamp(44px,7vw,96px);letter-spacing:-.035em}
+.hero .who{font-size:clamp(24px,4vw,36px)}
+.hero .when{margin-top:24px;font-weight:500}
+.hero .say{animation:welcome-in .6s ease-out both}.hero .pic{animation:welcome-in .75s ease-out both}
+@keyframes welcome-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.btn{border-radius:50px;padding-inline:22px;transition:background .18s,transform .18s}.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.rsvp{background:#ffffffdf;border:1px solid #fff;border-radius:18px;padding:20px;box-shadow:0 10px 32px #263e2910}
+.rsvp .saved{border-left:3px solid var(--forest);animation:welcome-in .45s ease-out}
+.rsvp-choices{border:0;padding:0;margin:0}.rsvp-choices legend{font-weight:650;margin-bottom:12px}
+.choice-grid{display:grid;gap:8px}.choice{display:flex;gap:10px;align-items:center;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:white}
+.choice.selected{background:var(--green);border-color:var(--forest)}.choice input{accent-color:var(--forest);width:18px;height:18px;flex-shrink:0}.choice-indicator{margin-left:auto;font-weight:700;color:var(--forest)}
+.selection-note{font-size:14px;margin-top:8px;color:var(--forest)}
+.note{background:transparent;padding-block:clamp(38px,6vw,84px)}
+.note p{font-size:clamp(28px,4.4vw,52px);max-width:780px}
+.count{max-width:1120px;margin:0 auto 40px;border-radius:24px;padding-block:clamp(26px,4vw,48px)}
+.clock{max-width:660px;gap:clamp(8px,2vw,20px)}
+.clock>div{border:1px solid #ffffff28;border-radius:12px;padding:16px 5px;background:#ffffff08}
+.clock b{font-size:clamp(30px,7vw,62px);line-height:1.12}.clock span{font-size:clamp(12px,2vw,15px)}
+.count-today{margin-top:12px;color:var(--green)}
+.section-heading{background:transparent;padding:32px var(--pad) 18px}
+.programme{margin:0 auto 24px;max-width:1050px;padding:0 var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.programme a{display:flex;align-items:center;gap:12px;text-decoration:none;padding:15px;border:1px solid var(--line);border-radius:12px;background:white;font-size:15px}
+.programme a:hover{background:var(--green)}.programme time{font-weight:700;color:var(--forest);white-space:nowrap}
+.day{background:transparent;max-width:1180px;margin:auto;padding:0 var(--pad) 44px;gap:24px}
+.stop{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:white;box-shadow:0 10px 30px #2033240b}
+.stop img{aspect-ratio:16/10}.stop div{padding:24px}.stop:first-child div,.stop:last-child div{background:white}
+.stop .time{color:var(--forest);font-size:15px}.stop .link{color:var(--forest)}
+.assistance{border-radius:24px 24px 0 0;max-width:1180px;margin:auto}.assistance details summary{padding-block:5px}
+footer{text-align:center}
+html{scroll-padding-top:88px}
+@media(min-width:900px){.hero .pic img{max-width:600px}.hero .say{padding-top:12px;padding-bottom:12px}}
+@media(max-width:699px){.nav{position:sticky;top:0}.nav.menu-ready #react-menu{display:block;margin-left:auto}.nav.menu-ready ul{width:100%;flex-direction:column;gap:0}.nav.menu-ready[data-menu-open="false"] ul{display:none}.nav.menu-ready ul a{border-top:1px solid var(--line)}.hero{border-radius:0 0 24px 24px}.hero .say{padding-top:36px}.hero .pic{max-width:440px}.count{margin-left:16px;margin-right:16px}.programme{grid-template-columns:1fr}.day{gap:16px}.rsvp{padding:16px}.clock>div{padding:10px 2px}.clock span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.hero .say,.hero .pic,.rsvp .saved{animation:none}.btn{transition:none}.btn:hover{transform:none}}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to invitation</a>
-<nav class="nav" aria-label="Invitation navigation"><a class="monogram" href="#main" aria-label="Prudence and Namataa — home">P &amp; N</a><ul><li><a href="#events">Events</a></li><li><a href="#rsvp">RSVP</a></li><li><a href="#guest-help">Guest help</a></li></ul></nav>
+<nav class="nav" aria-label="Invitation navigation"><a class="monogram" href="#main" aria-label="Prudence and Namataa — home">P &amp; N</a><div id="react-menu"></div><ul id="invitation-links"><li><a href="#events">Events</a></li><li><a href="#rsvp">RSVP</a></li><li><a href="#guest-help">Guest help</a></li></ul></nav>
 <main id="main">
 <header class="hero">
 <div class="say">
@@ -87,7 +131,7 @@ footer{background:var(--ink);color:var(--white);padding:22px var(--pad);font-siz
 <?php if($invite['attendance']!==null): ?><p class="saved" role="status">Response saved: <?= (int)$invite['attendance']===0?'Not attending':(int)$invite['attendance'].' attending' ?>.</p><?php endif; ?>
 <?php if($rsvpOpen): ?>
 <form method="post"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
-<label for="attendance">Will you be attending?</label>
+<label for="attendance">Will you be attending?</label><div id="react-rsvp"></div>
 <select id="attendance" name="attendance" required>
 <option value="" disabled <?= $invite['attendance']===null?'selected':'' ?>>Select your response</option>
 <?php for($n=(int)$invite['seats'];$n>=0;$n--): ?>
@@ -113,12 +157,13 @@ footer{background:var(--ink);color:var(--white);padding:22px var(--pad);font-siz
 <section class="count" aria-labelledby="ch"><h2 id="ch">The wedding starts in</h2>
 <div class="clock" id="clock" role="timer" aria-live="off">
 <div><b id="d">–</b><span>Days</span></div><div><b id="h">–</b><span>Hours</span></div><div><b id="m">–</b><span>Minutes</span></div><div><b id="s">–</b><span>Seconds</span></div>
-</div><noscript>Saturday, 2 January 2027 at 10:30 AM (Zambia time).</noscript></section>
+</div><div id="react-clock"></div><noscript>Saturday, 2 January 2027 at 10:30 AM (Zambia time).</noscript></section>
 <section id="events" aria-labelledby="events-heading"><h2 class="section-heading" id="events-heading">Our wedding celebration</h2>
+<div class="programme" aria-label="Wedding day programme"><a href="#wedding-talk"><time datetime="2027-01-02T10:30:00+02:00">10:30 AM</time><span>Wedding talk</span></a><a href="#luncheon"><strong><?= e($luncheonTime) ?></strong><span>Send-off luncheon</span></a></div>
 <div class="day">
-<article class="stop"><picture><?php if(is_file(__DIR__.'/../img/hall.webp')): ?><source type="image/webp" srcset="/img/hall.webp"><?php endif; ?><img src="/img/hall.jpg" loading="lazy" decoding="async" width="800" height="863" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door"></picture>
+<article id="wedding-talk" class="stop"><picture><?php if(is_file(__DIR__.'/../img/hall.webp')): ?><source type="image/webp" srcset="/img/hall.webp"><?php endif; ?><img src="/img/hall.jpg" loading="lazy" decoding="async" width="800" height="863" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door"></picture>
 <div><h3>Wedding talk</h3><p class="venue">Ranchdale Kingdom Hall of Jehovah’s Witnesses</p><p>Chelstone Obama, Lusaka, Zambia</p><p class="time">10:30 AM · Saturday, 2 January 2027</p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.34517423712974%2C28.37476034626682">Get directions to Kingdom Hall</a></div></article>
-<article class="stop"><picture><?php if(is_file(__DIR__.'/../img/luncheon.webp')): ?><source type="image/webp" srcset="/img/luncheon.webp"><?php endif; ?><img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="800" height="1003" alt="Long white tables dressed with white roses, gold chairs and draped curtains"></picture>
+<article id="luncheon" class="stop"><picture><?php if(is_file(__DIR__.'/../img/luncheon.webp')): ?><source type="image/webp" srcset="/img/luncheon.webp"><?php endif; ?><img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="800" height="1003" alt="Long white tables dressed with white roses, gold chairs and draped curtains"></picture>
 <div><h3>Send-off luncheon</h3><p class="venue">Glochi Events Centre</p><p>Chalala, Lusaka, Zambia</p><p class="time"><?= $luncheonTime!==''?e($luncheonTime):'Starting time to be confirmed' ?></p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.4568283%2C28.3655139">Get directions to Glochi Events Centre</a></div></article>
 </div></section>
 <section class="assistance" id="guest-help" aria-labelledby="help-heading"><h2 id="help-heading">Guest assistance</h2>
@@ -134,6 +179,7 @@ footer{background:var(--ink);color:var(--white);padding:22px var(--pad);font-siz
 {
 const $=i=>document.getElementById(i), start=Date.parse('2027-01-02T10:30:00+02:00');
 const tick=()=>{
+  if(document.documentElement.classList.contains('react-countdown')){clearInterval(timer);return}
   const t=Math.floor((start-Date.now())/1000);
   if(t<=0){$('clock').hidden=true;$('clock').style.display='none';$('ch').textContent='Saturday 2 January 2027: the day is here';clearInterval(timer);return}
   $('d').textContent=Math.floor(t/86400);
@@ -143,5 +189,6 @@ const timer=setInterval(tick,1000);tick();
 }
 </script>
 
+<?php if(is_file(__DIR__."/assets/invitation.js")): ?><script defer src="/assets/invitation.js?v=<?= (int)filemtime(__DIR__.'/assets/invitation.js') ?>"></script><?php endif; ?>
 </body>
 </html>

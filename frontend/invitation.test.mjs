@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+const bundle=readFileSync(new URL('../public/assets/invitation.js',import.meta.url),'utf8');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const dom = new JSDOM('<!doctype html><html><body><nav class="nav"><div id="react-menu"></div><ul id="invitation-links"><li><a href="#events">Events</a></li></ul></nav><h2 id="ch">The wedding starts in</h2><div id="clock">fallback</div><div id="react-clock"></div><form><label for="attendance">Will you be attending?</label><div id="react-rsvp"></div><select id="attendance" name="attendance" required><option value="" selected disabled>Select</option><option value="2">Two guests</option><option value="1">One guest</option><option value="0">Cannot attend</option></select><button type="submit">Confirm attendance</button></form><div id="admin-enhancements" data-invited="5" data-confirmed="2" data-pending="2" data-declined="1"></div><article data-invitation data-state="confirmed"><h3>Test Couple</h3></article><article data-invitation data-state="pending"><h3>Guest</h3></article></body></html>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/'});
+const {window}=dom; const doc=window.document;
+window.matchMedia=()=>({matches:true,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
+window.Date.now=()=>Date.parse('2027-01-01T09:29:59+02:00');
+try {
+ window.eval(bundle);
+ for(let i=0;i<30 && (!doc.querySelector('.menu-toggle')||!doc.querySelector('.rsvp-choices')||!doc.querySelector('.admin-tools')||!doc.querySelector('.react-clock'));i++)await delay(40);
+ assert.equal(doc.querySelectorAll('.clock-tile').length,4);
+ assert.equal(doc.querySelector('#clock').hidden,true);
+ assert.equal(doc.querySelector('.clock-tile b').textContent,'01');
+ const menu=doc.querySelector('.menu-toggle'); assert.equal(menu.getAttribute('aria-expanded'),'false');
+ menu.click();await delay(40);assert.equal(menu.getAttribute('aria-expanded'),'true');
+ doc.querySelector('#invitation-links a').click();await delay(40);assert.equal(menu.getAttribute('aria-expanded'),'false');
+ const select=doc.querySelector('#attendance');const submit=doc.querySelector('button[type=submit]');
+ assert.equal(select.hidden,true);assert.equal(submit.disabled,true);
+ doc.querySelector('input[name=attendance-choice][value="2"]').click();await delay(40);
+ assert.equal(select.value,'2');assert.equal(submit.disabled,false);
+ assert.equal(new window.FormData(select.form).get('attendance'),'2');
+ doc.querySelector('input[name=attendance-choice][value="0"]').click();await delay(40);assert.equal(select.value,'0');
+ const filter=doc.querySelector('.admin-filters select');filter.value='pending';filter.dispatchEvent(new window.Event('change',{bubbles:true}));await delay(40);
+ assert.equal(doc.querySelector('[data-state=confirmed]').hidden,true);
+ assert.equal(doc.querySelector('[data-state=pending]').hidden,false);
+ assert.equal(doc.querySelectorAll('.attendance-bar>div').length,3);
+ console.log('React interaction checks passed');
+}finally{window.close();}
