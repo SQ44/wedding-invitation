@@ -9,6 +9,7 @@ if ($token !== '') {
  if (!$invite) { http_response_code(404); exit('Invitation not found'); }
  if ($_SERVER['REQUEST_METHOD']==='POST') {
   check_csrf();
+  $deadline=getenv('WEDDING_RSVP_DEADLINE'); if($deadline && time()>=strtotime($deadline)){http_response_code(403);exit('RSVP has closed. Please contact the organiser.');}
   $n=filter_var($_POST['attendance']??null,FILTER_VALIDATE_INT);
   if ($n===false || $n<0 || $n>$invite['seats']) { http_response_code(422); exit('Invalid attendance'); }
   $d=db(); $d->beginTransaction();
@@ -25,6 +26,10 @@ if ($token !== '') {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta property="og:title" content="Prudence &amp; Namataa — Wedding invitation">
+<meta property="og:description" content="Join us on Saturday, 2 January 2027 at 10:30 AM in Lusaka.">
+<meta property="og:image" content="https://prudence.namataa.xyz/img/couple.jpg">
+<meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prudence &amp; Namataa's Wedding & Luncheon</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
@@ -66,12 +71,12 @@ color:var(--gold);}
 .hero h1{font-size:clamp(116px,13vw,204px)}}
 </style>
 <header class="hero">
-  <div class="pic"><img src="/img/couple.jpg" fetchpriority="high" decoding="async" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></div>
+  <div class="pic"><picture><?php if(is_file(__DIR__.'/../img/couple.webp')): ?><source type="image/webp" srcset="/img/couple.webp"><?php endif; ?><img src="/img/couple.jpg" fetchpriority="high" decoding="async" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></picture></div>
   <div class="say">
     <h1>You’re<br>invited</h1>
     <p class="who">Prudence &amp; Namataa’s wedding &amp; luncheon</p>
     <p class="when">Saturday 2 January 2027, 10:30<br>Lusaka, Zambia</p>
-    <div class="go"><?php if ($invite): ?><div style="width:100%"><p>Dear <?= e($invite['name']) ?>,</p><p>Reserved for <?= (int)$invite['seats'] ?> guest(s).</p><form method="post" style="margin-top:16px"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><?php for($n=(int)$invite['seats'];$n>=0;$n--): ?><button class="btn" name="attendance" value="<?= $n ?>"><?= $n===0?'Unfortunately, cannot attend':($n===1?($invite['seats']==1?'I’ll be there':'One of us will attend'):($n==2&&$invite['seats']==2?'We’ll both be there':$n.' guests will attend')) ?></button><?php endfor; ?><?php if($invite['attendance']!==null): ?><p role="status">Response saved: <?= (int)$invite['attendance'] ?> attending.</p><?php endif; ?></form></div><?php if((int)$invite['attendance']>0): ?><a class="btn" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T083000Z&amp;location=Ranchdale%20Kingdom%20Hall%2C%20Lusaka">Google Calendar</a><?php endif; ?><?php else: ?><p>Please open your personalised invitation link to respond.</p><?php endif; ?></div>
+    <div class="go"><?php if ($invite): ?><div style="width:100%"><p>Dear <?= e($invite['name']) ?>,</p><p>Reserved for <?= (int)$invite['seats'] ?> guest(s).</p><?php if(!getenv("WEDDING_RSVP_DEADLINE") || time()<strtotime(getenv("WEDDING_RSVP_DEADLINE"))): ?><form method="post" style="margin-top:16px"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><?php for($n=(int)$invite['seats'];$n>=0;$n--): ?><button class="btn" name="attendance" value="<?= $n ?>"><?= $n===0?'Unfortunately, cannot attend':($n===1?($invite['seats']==1?'I’ll be there':'One of us will attend'):($n==2&&$invite['seats']==2?'We’ll both be there':$n.' guests will attend')) ?></button><?php endfor; ?><?php if($invite['attendance']!==null): ?><p role="status">Response saved: <?= (int)$invite['attendance'] ?> attending.</p><?php endif; ?></form><?php else: ?><p>RSVP has closed. Please contact the organiser.</p><?php endif; ?></div><?php if((int)$invite['attendance']>0): ?><a class="btn" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T083000Z&amp;location=Ranchdale%20Kingdom%20Hall%2C%20Lusaka">Google Calendar</a><?php endif; ?><?php else: ?><p>Please open your personalised invitation link to respond.</p><?php endif; ?></div>
   </div>
 </header>
 
@@ -109,14 +114,14 @@ color:var(--gold);}
 </style>
 <section class="day" aria-label="The two venues">
   <article class="stop">
-    <img src="/img/hall.jpg" loading="lazy" decoding="async" width="742" height="800" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door">
+    <picture><?php if(is_file(__DIR__.'/../img/hall.webp')): ?><source type="image/webp" srcset="/img/hall.webp"><?php endif; ?><img src="/img/hall.jpg" loading="lazy" decoding="async" width="742" height="800" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door"></picture>
     <div><h2>Wedding talk</h2>
       <h3>Lusaka Chelstone Obama, 10:30</h3>
       <p>Ranchdale Kingdom Hall of Jehovah’s Witnesses, Lusaka, Zambia</p>
       <a class="link" target="_blank" rel="noopener" href="https://maps.google.com/?q=-15.34517423712974%2C28.37476034626682">Open map to the Kingdom Hall</a></div>
   </article>
   <article class="stop">
-    <img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="742" height="930" alt="Long white tables dressed with white roses, gold chairs and draped curtains">
+    <picture><?php if(is_file(__DIR__.'/../img/luncheon.webp')): ?><source type="image/webp" srcset="/img/luncheon.webp"><?php endif; ?><img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="742" height="930" alt="Long white tables dressed with white roses, gold chairs and draped curtains"></picture>
     <div><h2>Send-off luncheon</h2>
       <h3>Glochi Events Centre</h3>
       <p>Chalala, Lusaka, Zambia</p>
