@@ -70,14 +70,15 @@ color:var(--gold);}
 .hero .say{align-self:center;padding-block:56px}
 .hero h1{font-size:clamp(116px,13vw,204px)}}
 </style>
-<header class="hero">
-  <div class="pic"><picture><?php if(is_file(__DIR__.'/../img/couple.webp')): ?><source type="image/webp" srcset="/img/couple.webp"><?php endif; ?><img src="/img/couple.jpg" fetchpriority="high" decoding="async" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></picture></div>
+<style>.hero .say{order:0}.hero .pic{order:1}.hero h1{font-size:clamp(40px,10vw,96px)}.hero .go{margin-top:12px}.hero .say{padding-top:20px}.hero .pic img{height:auto;max-height:52svh;object-fit:cover}@media(min-width:900px){.hero .pic{order:0}.hero .say{order:1}}</style><header class="hero">
+
   <div class="say">
     <h1>You’re<br>invited</h1>
     <p class="who">Prudence &amp; Namataa’s wedding &amp; luncheon</p>
     <p class="when">Saturday 2 January 2027, 10:30<br>Lusaka, Zambia</p>
     <div class="go"><?php if ($invite): ?><div style="width:100%"><p>Dear <?= e($invite['name']) ?>,</p><p>Reserved for <?= (int)$invite['seats'] ?> guest(s).</p><?php if(!getenv("WEDDING_RSVP_DEADLINE") || time()<strtotime(getenv("WEDDING_RSVP_DEADLINE"))): ?><form method="post" style="margin-top:16px"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><?php for($n=(int)$invite['seats'];$n>=0;$n--): ?><button class="btn" name="attendance" value="<?= $n ?>"><?= $n===0?'Unfortunately, cannot attend':($n===1?($invite['seats']==1?'I’ll be there':'One of us will attend'):($n==2&&$invite['seats']==2?'We’ll both be there':$n.' guests will attend')) ?></button><?php endfor; ?><?php if($invite['attendance']!==null): ?><p role="status">Response saved: <?= (int)$invite['attendance'] ?> attending.</p><?php endif; ?></form><?php else: ?><p>RSVP has closed. Please contact the organiser.</p><?php endif; ?></div><?php if((int)$invite['attendance']>0): ?><a class="btn" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T083000Z&amp;location=Ranchdale%20Kingdom%20Hall%2C%20Lusaka">Google Calendar</a><?php endif; ?><?php else: ?><p>Please open your personalised invitation link to respond.</p><?php endif; ?></div>
   </div>
+  <div class="pic"><picture><?php if(is_file(__DIR__.'/../img/couple.webp')): ?><source type="image/webp" srcset="/img/couple.webp"><?php endif; ?><img src="/img/couple.jpg" loading="lazy" decoding="async" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></picture></div>
 </header>
 
 <style>.weave{display:block;width:100%;height:72px}</style>
