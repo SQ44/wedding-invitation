@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+pid=''
+trap 'if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; rm -rf "$tmp"' EXIT
+export WEDDING_DB="$tmp/test.sqlite"
+export WEDDING_ADMIN_HASH="$(php -r 'echo password_hash("test-only-password", PASSWORD_DEFAULT);')"
+unset WEDDING_RSVP_DEADLINE
+token=$(php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));$d->exec(file_get_contents("database/schema.sql"));$t=bin2hex(random_bytes(24));$d->prepare("INSERT INTO invitations(name,seats,token) VALUES(?,?,?)")->execute(["Test Couple",2,$t]);echo $t;')
+php -S 127.0.0.1:8765 -t public >"$tmp/server.log" 2>&1 &
+pid=$!
+base=http://localhost:8765
+for i in {1..30}; do if curl -fsS "$base/" >/dev/null 2>&1; then break; fi; sleep 0.2; done
+url="$base/?token=$token"
+status(){ curl -sS -o "$tmp/body" -w '%{http_code}' "$@"; }
+csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head -1; }
+[[ $(status "$base/?token=invalid") == 404 ]]
+[[ $(status -c "$tmp/cookies" "$url") == 200 ]]
+grep -q 'Test Couple' "$tmp/body"
+key=$(csrf); test -n "$key"
+[[ $(status -b "$tmp/cookies" -d 'attendance=2' "$url") == 403 ]]
+[[ $(status -b "$tmp/cookies" -d "csrf=$key&attendance=3" "$url") == 422 ]]
+for n in 2 2 1 0 2; do
+ [[ $(status -b "$tmp/cookies" -d "csrf=$key&attendance=$n" "$url") == 303 ]]
+done
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if((int)$d->query("SELECT attendance FROM invitations")->fetchColumn()!==2||(int)$d->query("SELECT COUNT(*) FROM responses")->fetchColumn()!==4)exit(1);'
+[[ $(status -b "$tmp/cookies" "$url&calendar=1") == 200 ]]
+grep -q 'DTSTART:20270102T083000Z' "$tmp/body"
+[[ $(status -c "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
+grep -q 'Administrator sign in' "$tmp/body"
+key=$(csrf); test -n "$key"
+[[ $(status -b "$tmp/admin" -c "$tmp/admin" -d "csrf=$key&action=login&password=test-only-password" "$base/admin.php") == 303 ]]
+[[ $(status -b "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
+grep -q 'Test Couple' "$tmp/body"
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));$d->exec("UPDATE invitations SET revoked=1");'
+[[ $(status "$url") == 404 ]]
+echo "HTTP integration tests passed"
