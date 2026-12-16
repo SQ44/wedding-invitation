@@ -17,9 +17,10 @@ status(){ curl -sS -o "$tmp/body" -w '%{http_code}' "$@"; }
 csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head -1; }
 [[ $(status "$base/") == 200 ]]
 grep -q "Guest assistance" "$tmp/body"
-grep -q "Starting time to be confirmed" "$tmp/body"
+grep -q "12:30 PM" "$tmp/body"
+grep -q "https://wa.me/260974178303" "$tmp/body"
 grep -q "Please open your personalised invitation link" "$tmp/body"
-if grep -q 'name="attendance"' "$tmp/body" || grep -q 'https://wa.me/' "$tmp/body"; then exit 1; fi
+if grep -q 'name="attendance"' "$tmp/body"; then exit 1; fi
 [[ $(status "$base/?token=invalid") == 404 ]]
 [[ $(status -c "$tmp/cookies" "$url") == 200 ]]
 grep -q 'Test Couple' "$tmp/body"
