@@ -24,8 +24,8 @@ if ($token !== '') {
 $deadlineRaw=getenv('WEDDING_RSVP_DEADLINE');
 $deadlineAt=$deadlineRaw ? strtotime($deadlineRaw) : false;
 $rsvpOpen=!$deadlineRaw || ($deadlineAt!==false && time()<$deadlineAt);
-$luncheonTime=trim((string)getenv('WEDDING_LUNCHEON_TIME'));
-$organiserPhone=preg_replace('/[\s()+-]/','',trim((string)getenv('WEDDING_ORGANISER_WHATSAPP')));
+$luncheonTime=trim((string)getenv('WEDDING_LUNCHEON_TIME')) ?: '12:30 PM';
+$organiserPhone=preg_replace('/[\s()+-]/','',(trim((string)getenv('WEDDING_ORGANISER_WHATSAPP')) ?: '260974178303'));
 $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
  ? 'https://wa.me/'.$organiserPhone.'?text='.rawurlencode('Hello, I need assistance with Prudence and Namataa’s wedding invitation.')
  : '';
