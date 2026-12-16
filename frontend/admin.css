@@ -30,3 +30,5 @@ h1 { @apply font-wedding font-normal text-wedding-forest; }
 @screen tablet { .admin-filters { @apply grid-cols-2; } }
 article[hidden] { @apply hidden; }
 :focus-visible { outline:3px solid theme('colors.wedding.forest'); outline-offset:3px; }
+
+@media (max-width: 899px) { .stats article { @apply border-t border-t-wedding-line; } }

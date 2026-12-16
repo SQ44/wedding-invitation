@@ -124,4 +124,18 @@ footer { @apply bg-wedding-ink py-[22px] text-center text-sm text-white; padding
  .nav li a { @apply text-[13px]; }
  .hero .go .btn { @apply w-full; }
 }
+
+/* Preserve the original light green, white and black palette below desktop. */
+@media (max-width: 899px) {
+ .hero { @apply bg-wedding-green; background-image: radial-gradient(ellipse at 90% 0%,#f9fcf6,transparent 62%); }
+ .btn { @apply border-transparent bg-wedding-ink text-white; }
+ .btn:hover { @apply bg-wedding-forest text-white; }
+ .btn.secondary { @apply bg-transparent; border-color: currentColor; color: inherit; }
+ .btn.secondary:hover { @apply bg-wedding-soft text-wedding-ink; }
+ .choice.selected { @apply border-wedding-forest bg-wedding-green; }
+ .count { @apply bg-wedding-ink; }
+ .clock b,.count-today { @apply text-wedding-green; }
+ .programme a { @apply border-l border-l-wedding-line; }
+ .stop .time { @apply block rounded-none bg-transparent px-0 py-0; }
+}
 @media(prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{animation:none!important;transition:none!important} .btn:hover{transform:none} }
