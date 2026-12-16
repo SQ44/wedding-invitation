@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+*,*::before,*::after { @apply box-border min-w-0; border-style: solid; border-width: 0; }
+body { @apply m-0 bg-wedding-soft text-wedding-ink; font:16px/1.5 system-ui,sans-serif; }
+main { @apply mx-auto max-w-[1100px] p-6; }
+header { @apply flex flex-wrap items-center justify-between gap-3; }
+section,article { @apply my-4 rounded-2xl border border-wedding-line bg-white p-5 shadow-wedding; border-style:solid; }
+label { @apply mt-2.5 block font-semibold; }
+input,button,select { @apply max-w-full rounded-lg border border-wedding-line p-3; font:inherit; }
+input { @apply w-full; }
+button,.button { @apply inline-block cursor-pointer rounded-lg border-0 bg-wedding-forest p-3 text-white no-underline hover:bg-wedding-ink; }
+button { @apply mt-2.5; }
+.stats { @apply grid gap-3; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+.stats article { @apply m-0; }
+.stats strong { @apply block text-[28px] text-wedding-forest; }
+.row { @apply flex flex-wrap items-center gap-2.5; }
+.row form,.row button { @apply m-0; }
+.error { @apply text-red-800; }
+.muted { @apply text-gray-600; }
+h1,h2,h3 { @apply leading-tight; }
+h1 { @apply font-wedding font-normal text-wedding-forest; }
+.admin-tools { @apply p-5; }
+.attendance-bar { @apply flex h-5 overflow-hidden rounded-full bg-wedding-green; }
+.attendance-legend { @apply flex flex-wrap gap-x-5 gap-y-3; }
+.attendance-legend p { @apply flex items-center gap-[5px]; }
+.attendance-legend p span { @apply inline-block h-3 w-3 rounded-[3px]; }
+.admin-filters { @apply grid grid-cols-1 gap-3.5; }
+.admin-filters select { @apply w-full; }
+@screen tablet { .admin-filters { @apply grid-cols-2; } }
+article[hidden] { @apply hidden; }
+:focus-visible { outline:3px solid theme('colors.wedding.forest'); outline-offset:3px; }

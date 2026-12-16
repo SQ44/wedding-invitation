@@ -17,6 +17,11 @@ status(){ curl -sS -o "$tmp/body" -w '%{http_code}' "$@"; }
 csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head -1; }
 [[ $(status "$base/") == 200 ]]
 grep -q "Guest assistance" "$tmp/body"
+grep -q '/assets/wedding.css?v=' "$tmp/body"
+if grep -q '<a href="#rsvp">RSVP</a>\|<summary>How do I RSVP?' "$tmp/body"; then exit 1; fi
+[[ $(status "$base/assets/wedding.css") == 200 ]]
+grep -q 'object-fit:contain' "$tmp/body"
+[[ $(status "$base/") == 200 ]]
 grep -q "12:30 PM" "$tmp/body"
 grep -q "https://wa.me/260974178303" "$tmp/body"
 grep -q "Please open your personalised invitation link" "$tmp/body"
@@ -40,6 +45,7 @@ php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if((int)$d->query("SELECT att
 grep -q 'DTSTART:20270102T083000Z' "$tmp/body"
 [[ $(status -c "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
 grep -q 'Administrator sign in' "$tmp/body"
+grep -q '/assets/admin.css?v=' "$tmp/body"
 key=$(csrf); test -n "$key"
 [[ $(status -b "$tmp/admin" -c "$tmp/admin" -d "csrf=$key&action=login&password=test-only-password" "$base/admin.php") == 303 ]]
 [[ $(status -b "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
