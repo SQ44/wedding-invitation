@@ -1,0 +1,21 @@
+# Ubuntu deployment
+Use a dedicated PHP 8.4 FPM pool and HTTPS virtual host. Do not expose the repository root.
+1. Clone the private repository to /opt/wedding-invitation using a read-only deploy key.
+2. Install PHP-FPM, PHP SQLite extension, nginx, sqlite3 and webp using packages supported by your Ubuntu release.
+3. Run bash deployment/optimise-images.sh from the repository. Inspect output sizes.
+4. Create /var/lib/wedding owned by the dedicated PHP pool user, mode 0700. Initialise /var/lib/wedding/wedding.sqlite using sqlite3 and database/schema.sql as that user.
+5. Generate a password hash interactively using PHP password_hash with PASSWORD_DEFAULT; never commit the password or hash. Configure the pool environment WEDDING_ADMIN_HASH and WEDDING_DB=/var/lib/wedding/wedding.sqlite. Optional WEDDING_RSVP_DEADLINE must be an ISO 8601 timestamp with +02:00 offset. Leave unset until the couple chooses a deadline.
+6. Configure deployment/nginx.conf with the actual PHP socket, checkout path and valid TLS certificate. Run nginx -t before reloading. Enable PHP OPcache.
+7. Test /admin.php, create a test invitation, and complete the acceptance checklist. Revoke the test invitation.
+8. Schedule deployment/backup.sh with WEDDING_DB and WEDDING_BACKUP_DIR outside the web root. Restrict backup permissions and test restoration separately.
+## Acceptance checklist
+- Anonymous admin access denied; invalid password rejected; CSRF rejected.
+- Individual and couple links show correct name; invalid and revoked links return 404.
+- Confirm, decline, partial attendance, repeat and change response; refresh and verify persistence and dashboard totals.
+- Confirm calendar download and Google Calendar date/time on Android and iOS. Confirm end time with organisers before launch.
+- Verify CSV access requires admin; verify manual corrections.
+- Verify deadline on both page and POST.
+- Verify WebP response and JPEG fallback; measure cold-cache mobile LCP and transfer bytes with browser network throttling. Target LCP <1.5s on good 4G, initial transfer <200KB; do not claim success until measured.
+- Check WhatsApp preview uses generic wedding details. Never share live guest tokens in logs or test reports.
+## Rollback
+Back up database before changes. Restore previous known-good code revision and configuration; do not overwrite live RSVP data without reconciliation.
