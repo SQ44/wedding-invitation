@@ -28,9 +28,7 @@ if ($token !== '') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prudence &amp; Namataa's Wedding & Luncheon</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Albert+Sans:wght@400;500;600;700&display=swap">
+
 <style>
 /* Colours come from the bow tie in the couple's photo: aubergine, vermilion, saffron, teal. */
 :root{color-scheme:light;--plum:#2b0f2c;--red:#d2341a;--gold:#f6b62f;--teal:#0f6f74;--sand:#f7e3c8;--white:#fff;--ink:#241026;
@@ -55,7 +53,7 @@ a{color:inherit}
 .hero .pic img{height:min(52svh,118vw);object-fit:cover;object-position:50% 0}
 .hero .say{padding:26px var(--pad) 40px}
 .hero h1{font-size:clamp(76px,22.5vw,176px);line-height:.94;margin-left:-.03em;padding-bottom:.1em;white-space:nowrap;width:max-content;padding-right:.06em;color:#fff;
-background:url(/img/flowers.jpg) 40% 30%/150% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:drift 26s ease-in-out infinite alternate}
+color:var(--gold);}
 @keyframes drift{to{background-position:60% 78%}}
 .hero .who{font:400 clamp(26px,6.6vw,40px)/1.12 var(--show);color:var(--gold);margin-top:6px;text-wrap:balance}
 .hero .when{font-size:clamp(17px,4.4vw,21px);margin-top:14px;line-height:1.45}
@@ -68,12 +66,12 @@ background:url(/img/flowers.jpg) 40% 30%/150% auto;-webkit-background-clip:text;
 .hero h1{font-size:clamp(116px,13vw,204px)}}
 </style>
 <header class="hero">
-  <div class="pic"><img src="/img/couple.jpg" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></div>
+  <div class="pic"><img src="/img/couple.jpg" fetchpriority="high" decoding="async" width="960" height="975" alt="Prudence and Namataa smiling together on the beach"></div>
   <div class="say">
     <h1>You’re<br>invited</h1>
     <p class="who">Prudence &amp; Namataa’s wedding &amp; luncheon</p>
     <p class="when">Saturday 2 January 2027, 10:30<br>Lusaka, Zambia</p>
-    <div class="go"><?php if ($invite): ?><div style="width:100%"><p>Dear <?= e($invite['name']) ?>,</p><p>Reserved for <?= (int)$invite['seats'] ?> guest(s).</p><form method="post" style="margin-top:16px"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><?php for($n=(int)$invite['seats'];$n>=0;$n--): ?><button class="btn" name="attendance" value="<?= $n ?>"><?= $n===0?'Unfortunately, cannot attend':($n===1?($invite['seats']==1?'I’ll be there':'One of us will attend'):($n==2&&$invite['seats']==2?'We’ll both be there':$n.' guests will attend')) ?></button><?php endfor; ?><?php if($invite['attendance']!==null): ?><p role="status">Response saved: <?= (int)$invite['attendance'] ?> attending.</p><?php endif; ?></form></div><?php if((int)$invite['attendance']>0): ?><a class="btn" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T083000Z&amp;location=Ranchdale%20Kingdom%20Hall%2C%20Lusaka">Google Calendar</a><?php endif; ?><?php else: ?><p>Please open your personalised invitation link to respond.</p><?php endif; ?></div>
+    <div class="go"><?php if ($invite): ?><div style="width:100%"><p>Dear <?= e($invite['name']) ?>,</p><p>Reserved for <?= (int)$invite['seats'] ?> guest(s).</p><form method="post" style="margin-top:16px"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><?php for($n=(int)$invite['seats'];$n>=0;$n--): ?><button class="btn" name="attendance" value="<?= $n ?>"><?= $n===0?'Unfortunately, cannot attend':($n===1?($invite['seats']==1?'I’ll be there':'One of us will attend'):($n==2&&$invite['seats']==2?'We’ll both be there':$n.' guests will attend')) ?></button><?php endfor; ?><?php if($invite['attendance']!==null): ?><p role="status">Response saved: <?= (int)$invite['attendance'] ?> attending.</p><?php endif; ?></form></div><?php if((int)$invite['attendance']>0): ?><a class="btn" href="?token=<?= e($token) ?>&amp;calendar=1">Add to calendar (.ics)</a><a class="link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prudence%20%26%20Namataa%20Wedding&amp;dates=20270102T083000Z/20270102T093000Z&amp;location=Ranchdale%20Kingdom%20Hall%2C%20Lusaka">Google Calendar</a><?php endif; ?><?php else: ?><p>Please open your personalised invitation link to respond.</p><?php endif; ?></div>
   </div>
 </header>
 
@@ -111,14 +109,14 @@ background:url(/img/flowers.jpg) 40% 30%/150% auto;-webkit-background-clip:text;
 </style>
 <section class="day" aria-label="The two venues">
   <article class="stop">
-    <img src="/img/hall.jpg" width="742" height="800" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door">
+    <img src="/img/hall.jpg" loading="lazy" decoding="async" width="742" height="800" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door">
     <div><h2>Wedding talk</h2>
       <h3>Lusaka Chelstone Obama, 10:30</h3>
       <p>Ranchdale Kingdom Hall of Jehovah’s Witnesses, Lusaka, Zambia</p>
       <a class="link" target="_blank" rel="noopener" href="https://maps.google.com/?q=-15.34517423712974%2C28.37476034626682">Open map to the Kingdom Hall</a></div>
   </article>
   <article class="stop">
-    <img src="/img/luncheon.jpg" width="742" height="930" alt="Long white tables dressed with white roses, gold chairs and draped curtains">
+    <img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="742" height="930" alt="Long white tables dressed with white roses, gold chairs and draped curtains">
     <div><h2>Send-off luncheon</h2>
       <h3>Glochi Events Centre</h3>
       <p>Chalala, Lusaka, Zambia</p>
@@ -141,24 +139,7 @@ background:url(/img/flowers.jpg) 40% 30%/150% auto;-webkit-background-clip:text;
   </div>
 </section>
 
-<style>
-.reply{background:var(--plum);color:var(--white);padding:clamp(56px,9vw,120px) var(--pad);display:grid;gap:36px}
-.reply h2{font-size:clamp(64px,13vw,168px);line-height:.95}
-.reply .lead{margin-top:clamp(28px,4vw,52px);max-width:30em;font-size:19px}
-form{background:var(--white);color:var(--ink);border-radius:22px;padding:clamp(22px,4vw,40px);display:grid;gap:20px;align-content:start}
-fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
-legend,.f label{font-weight:700;padding:0;margin-bottom:8px;display:block}
-.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 18px;border:2px solid #d9cbd9;border-radius:14px;font-weight:600;cursor:pointer}
-.opt input{width:22px;height:22px;margin:0;accent-color:var(--red)}
-.opt:has(:checked){border-color:var(--red);background:#fdeee9}
-.f input{width:100%;min-height:52px;border:2px solid #d9cbd9;border-radius:14px;padding:0 16px;font:500 17px "Albert Sans",system-ui,sans-serif;color:var(--ink);background:#fff}
-.f input:focus{outline:3px solid var(--gold);border-color:var(--ink)}
-form .btn{width:100%;background:var(--red);color:#fff}form .btn:hover{background:#b62a13}
-#msg{font-weight:600;min-height:1.5em;color:#a42410}
-.else{font-size:16px}
-footer{background:var(--plum);color:#e6d5e6;padding:0 var(--pad) 40px;font-size:15px}
-@media(min-width:900px){.reply{grid-template-columns:1fr minmax(0,480px);gap:64px;align-items:center}}
-</style>
+<style>.hero form{display:grid;gap:10px;max-width:440px}.hero form .btn{width:100%;white-space:normal}.hero form .btn:last-of-type{background:transparent;color:white;border:1px solid #fff}footer{color:white;padding:24px var(--pad)}</style>
 
 <footer>Organiser: Br Siwale Godfrey. Prudence &amp; Namataa’s wedding &amp; luncheon, 2 January 2027.</footer>
 
