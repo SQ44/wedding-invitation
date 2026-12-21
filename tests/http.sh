@@ -49,7 +49,19 @@ grep -q 'LOCATION:Obama Kingdom Hall' "$tmp/body"
 grep -q 'Administrator sign in' "$tmp/body"
 grep -q '/assets/admin.css?v=' "$tmp/body"
 key=$(csrf); test -n "$key"
-[[ $(status -b "$tmp/admin" -c "$tmp/admin" -d "csrf=$key&action=login&password=test-only-password" "$base/admin.php") == 303 ]]
+login(){ status -b "$tmp/admin" -c "$tmp/admin" -d "csrf=$key&action=login&username=$1&password=$2" "$base/admin.php"; }
+userpass=$(php deployment/set-admin.php guesthost | sed -n 's/^Password: //p'); test -n "$userpass"
+[[ $(login nobody test-only-password) == 200 ]]
+grep -q 'Incorrect username or password' "$tmp/body"
+[[ $(login guesthost test-only-password) == 200 ]]
+[[ $(login admin "$userpass") == 200 ]]
+[[ $(login Guesthost "$userpass") == 303 ]]
+[[ $(status -b "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
+grep -q 'Test Couple' "$tmp/body"
+rm "$tmp/admin"
+[[ $(status -c "$tmp/admin" "$base/admin.php") == 200 ]]
+key=$(csrf); test -n "$key"
+[[ $(login admin test-only-password) == 303 ]]
 [[ $(status -b "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
 grep -q 'Test Couple' "$tmp/body"
 php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));$d->exec("UPDATE invitations SET revoked=1");'

@@ -9,9 +9,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $action=$_POST['action']??'';
  if($action==='login'){
   $password=$_POST['password']??'';
-  if(is_string($password)&&strlen($password)<=1024&&password_verify($password,$hash)){
+  $username=is_string($_POST['username']??null)?strtolower(trim($_POST['username'])):'';
+  // Personal logins live in the admins table; "admin" keeps using the shared WEDDING_ADMIN_HASH.
+  $q=db()->prepare('SELECT password_hash FROM admins WHERE username=?');$q->execute([$username]);$userHash=$username==='admin'?$hash:$q->fetchColumn();
+  // Always verify against some hash so unknown usernames take as long as known ones.
+  if(is_string($password)&&strlen($password)<=1024&&password_verify($password,$userHash?:$hash)&&$userHash){
    session_regenerate_id(true);$_SESSION['admin']=true;unset($_SESSION['csrf']);
-  }else{usleep(500000);$error='Incorrect password';}
+  }else{usleep(500000);$error='Incorrect username or password';}
  }elseif(!empty($_SESSION['admin'])){
   if($action==='logout'){$_SESSION=[];session_destroy();header('Location: /admin.php',true,303);exit;}
   if($action==='create'){
@@ -44,7 +48,7 @@ foreach($rows as $r){if($r['revoked'])continue;$invited+=(int)$r['seats'];if($r[
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wedding guest management</title><link rel="stylesheet" href="/assets/admin.css?v=<?= (int)filemtime(__DIR__.'/assets/admin.css') ?>"></head><body><main><header><h1>Wedding guests</h1><?php if($logged):?><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><button name="action" value="logout">Sign out</button></form><?php endif;?></header>
 <?php if($error):?><p class="error" role="alert"><?=e($error)?></p><?php endif;?>
-<?php if(!$logged):?><section><h2>Administrator sign in</h2><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button name="action" value="login">Sign in</button></form></section>
+<?php if(!$logged):?><section><h2>Administrator sign in</h2><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="50" required><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button name="action" value="login">Sign in</button></form></section>
 <?php else:?>
 <div class="stats"><?php foreach(['Invited'=>$invited,'Confirmed'=>$confirmed,'Awaiting response'=>$pending,'Not attending'=>$declined] as $label=>$count):?><article><?=e($label)?><strong><?=$count?></strong></article><?php endforeach;?></div>
 <section><h2>Create invitation</h2><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><label for="name">Invitation name</label><input id="name" name="name" maxlength="100" placeholder="e.g. Mr & Mrs Banda" required><label for="seats">Number of guests</label><select id="seats" name="seats"><?php for($i=1;$i<=20;$i++):?><option><?=$i?></option><?php endfor;?></select><br><button name="action" value="create">Create invitation</button></form></section>
