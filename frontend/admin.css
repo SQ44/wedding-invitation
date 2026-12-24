@@ -7,8 +7,9 @@ main { @apply mx-auto max-w-[1100px] p-6; }
 header { @apply flex flex-wrap items-center justify-between gap-3; }
 section,article { @apply my-4 rounded-2xl border border-wedding-line bg-white p-5 shadow-wedding; border-style:solid; }
 label { @apply mt-2.5 block font-semibold; }
-input,button,select { @apply max-w-full rounded-lg border border-wedding-line p-3; font:inherit; }
-input { @apply w-full; }
+input,button,select,textarea { @apply max-w-full rounded-lg border border-wedding-line p-3; font:inherit; }
+input,textarea { @apply w-full; }
+textarea { @apply resize-y; }
 button,.button { @apply inline-block cursor-pointer rounded-lg border-0 bg-wedding-forest p-3 text-white no-underline hover:bg-wedding-ink; }
 button { @apply mt-2.5; }
 .stats { @apply grid gap-3; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
@@ -17,6 +18,9 @@ button { @apply mt-2.5; }
 .row { @apply flex flex-wrap items-center gap-2.5; }
 .row form,.row button { @apply m-0; }
 .error { @apply text-red-800; }
+.notice { @apply rounded-lg bg-wedding-green p-3 text-wedding-forest; }
+.edit { @apply my-2.5; }
+.edit summary { @apply cursor-pointer font-semibold text-wedding-forest; }
 .muted { @apply text-gray-600; }
 h1,h2,h3 { @apply leading-tight; }
 h1 { @apply font-wedding font-normal text-wedding-forest; }

@@ -64,6 +64,30 @@ key=$(csrf); test -n "$key"
 [[ $(login admin test-only-password) == 303 ]]
 [[ $(status -b "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
 grep -q 'Test Couple' "$tmp/body"
+[[ $(status -b "$tmp/admin" "$base/admin.php") == 200 ]]
+key=$(csrf); test -n "$key"
+post(){ status -b "$tmp/admin" -L --data-urlencode "csrf=$key" "$@" "$base/admin.php"; }
+# Bulk add: numbering stripped, blank lines ignored, existing and repeated names skipped
+[[ $(post -d action=bulk -d seats=1 --data-urlencode $'names=1. Mr Bulk One\n\n12Ms Bulk Two\n  test couple \nMr Bulk One') == 200 ]]
+grep -q 'Created 2 invitations. Skipped 2 already on the list: test couple, Mr Bulk One.' "$tmp/body"
+grep -q '<h3>Mr Bulk One</h3>' "$tmp/body"
+grep -q '<h3>Ms Bulk Two</h3>' "$tmp/body"
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if((int)$d->query("SELECT COUNT(*) FROM invitations")->fetchColumn()!==3||(int)$d->query("SELECT COUNT(DISTINCT token) FROM invitations")->fetchColumn()!==3)exit(1);'
+[[ $(post -d action=bulk -d seats=1 --data-urlencode $'names=\n  \n') == 200 ]]
+grep -q 'Paste at least one name' "$tmp/body"
+# Edit: rename and change seats; cannot drop seats below confirmed attendance
+id=$(php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));echo $d->query("SELECT id FROM invitations WHERE name=\"Ms Bulk Two\"")->fetchColumn();')
+[[ $(post -d action=edit -d id="$id" -d seats=2 --data-urlencode 'name=Ms Bulk Two & Partner') == 200 ]]
+grep -q 'Saved changes to Ms Bulk Two &amp; Partner.' "$tmp/body"
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));$r=$d->query("SELECT name,seats FROM invitations WHERE id='"$id"'")->fetch();if($r[0]!=="Ms Bulk Two & Partner"||(int)$r[1]!==2)exit(1);'
+tid=$(php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));echo $d->query("SELECT id FROM invitations WHERE name=\"Test Couple\"")->fetchColumn();')
+[[ $(post -d action=edit -d id="$tid" -d seats=1 -d name=Renamed) == 200 ]]
+grep -q '2 guests have already confirmed' "$tmp/body"
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if($d->query("SELECT name FROM invitations WHERE id='"$tid"'")->fetchColumn()!=="Test Couple")exit(1);'
+[[ $(post -d action=edit -d id="$id" -d seats=1 -d 'name= ') == 200 ]]
+grep -q 'Enter a name and 1–20 seats.' "$tmp/body"
+[[ $(status -b "$tmp/cookies" "$url") == 200 ]]
+grep -q 'Test Couple' "$tmp/body"
 php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));$d->exec("UPDATE invitations SET revoked=1");'
 [[ $(status "$url") == 404 ]]
 echo "HTTP integration tests passed"
