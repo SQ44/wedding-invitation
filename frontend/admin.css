@@ -27,7 +27,7 @@ h1 { @apply font-wedding font-normal text-wedding-forest; }
 .admin-tools { @apply p-5; }
 .attendance-bar { @apply flex h-5 overflow-hidden rounded-full bg-wedding-green; }
 .attendance-legend { @apply flex flex-wrap gap-x-5 gap-y-3; }
-.attendance-legend p { @apply flex items-center gap-[5px]; }
+.attendance-legend p { @apply m-0 flex items-center gap-[5px]; }
 .attendance-legend p span { @apply inline-block h-3 w-3 rounded-[3px]; }
 .admin-filters { @apply grid grid-cols-1 gap-3.5; }
 .admin-filters select { @apply w-full; }
@@ -36,3 +36,30 @@ article[hidden] { @apply hidden; }
 :focus-visible { outline:3px solid theme('colors.wedding.forest'); outline-offset:3px; }
 
 @media (max-width: 899px) { .stats article { @apply border-t border-t-wedding-line; } }
+
+/* Guest list */
+button.secondary,.button.secondary { @apply border border-wedding-forest bg-white text-wedding-forest hover:bg-wedding-green; border-style:solid; }
+button.danger { @apply border border-red-800 bg-white text-red-800 hover:bg-red-50; border-style:solid; }
+.panel { @apply border-t border-wedding-line py-3; border-style:solid; }
+.panel summary,.more summary { @apply cursor-pointer font-semibold text-wedding-forest; }
+.panel summary { @apply text-lg; }
+.add h2 { @apply mb-2; }
+.list-head { @apply mb-3 mt-8 flex flex-wrap items-center justify-between gap-3; }
+.list-head h2 { @apply m-0; }
+.empty { @apply rounded-2xl border border-dashed border-wedding-line bg-white p-5 text-center; }
+.cards { @apply grid grid-cols-1 gap-3; }
+@screen desktop { .cards { @apply grid-cols-2; } }
+.cards .card { @apply m-0 p-4; }
+.card-head { @apply flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5; }
+.card h3 { @apply m-0 text-lg; flex:1 1 11rem; overflow-wrap:break-word; }
+.card .seats { @apply mb-3 mt-1; }
+.card .notice { @apply mb-3 mt-0 py-2; }
+.pill { @apply shrink-0 whitespace-nowrap rounded-full bg-wedding-green px-3 py-1 text-sm font-semibold text-wedding-forest; }
+.state-confirmed .pill { @apply bg-wedding-forest text-white; }
+.state-declined .pill { @apply bg-gray-200 text-gray-700; }
+.state-revoked { @apply opacity-60; }
+.state-revoked .pill { @apply bg-gray-200 text-gray-700; }
+.actions .button,.actions button { @apply px-4 py-2.5; }
+.more { @apply mt-3 border-t border-wedding-line pt-3; border-style:solid; }
+.more form { @apply mt-3 border-t border-dashed border-wedding-line pt-1; }
+.more form:first-of-type { @apply border-t-0; }
