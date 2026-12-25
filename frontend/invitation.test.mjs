@@ -18,7 +18,7 @@ assert.doesNotMatch(invitationPhp,/<a href="#rsvp">RSVP<\/a>|<summary>How do I R
 console.log('Tailwind assets and invitation markup checks passed');
 const bundle=readFileSync(new URL('../public/assets/invitation.js',import.meta.url),'utf8');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const dom = new JSDOM('<!doctype html><html><body><nav class="nav"><div id="react-menu"></div><ul id="invitation-links"><li><a href="#events">Events</a></li></ul></nav><h2 id="ch">The wedding starts in</h2><div id="clock">fallback</div><div id="react-clock"></div><form><label for="attendance">Will you be attending?</label><div id="react-rsvp"></div><select id="attendance" name="attendance" required><option value="" selected disabled>Select</option><option value="2">Two guests</option><option value="1">One guest</option><option value="0">Cannot attend</option></select><button type="submit">Confirm attendance</button></form><div id="admin-enhancements" data-invited="5" data-confirmed="2" data-pending="2" data-declined="1"></div><article data-invitation data-state="confirmed"><h3>Test Couple</h3></article><article data-invitation data-state="pending"><h3>Guest</h3></article></body></html>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/'});
+const dom = new JSDOM('<!doctype html><html><body><nav class="nav"><div id="react-menu"></div><ul id="invitation-links"><li><a href="#events">Events</a></li></ul></nav><h2 id="ch">The wedding starts in</h2><div id="clock">fallback</div><div id="react-clock"></div><form><label for="attendance">Will you be attending?</label><div id="react-rsvp"></div><select id="attendance" name="attendance" required><option value="" selected disabled>Select</option><option value="2">Two guests</option><option value="1">One guest</option><option value="0">Cannot attend</option></select><button type="submit">Confirm attendance</button></form><div id="admin-enhancements" data-invited="5" data-confirmed="2" data-pending="2" data-declined="1"></div><article data-invitation data-state="confirmed" data-sent="1"><h3>Test Couple</h3></article><article data-invitation data-state="pending" data-sent="0"><h3>Guest</h3></article></body></html>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/'});
 const {window}=dom; const doc=window.document;
 window.matchMedia=()=>({matches:true,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
 window.Date.now=()=>Date.parse('2027-01-01T09:29:59+02:00');
@@ -40,6 +40,10 @@ try {
  const filter=doc.querySelector('.admin-filters select');filter.value='pending';filter.dispatchEvent(new window.Event('change',{bubbles:true}));await delay(40);
  assert.equal(doc.querySelector('[data-state=confirmed]').hidden,true);
  assert.equal(doc.querySelector('[data-state=pending]').hidden,false);
+ filter.value='unsent';filter.dispatchEvent(new window.Event('change',{bubbles:true}));await delay(40);
+ assert.equal(doc.querySelector('[data-sent="1"]').hidden,true);assert.equal(doc.querySelector('[data-sent="0"]').hidden,false);
+ filter.value='sent';filter.dispatchEvent(new window.Event('change',{bubbles:true}));await delay(40);
+ assert.equal(doc.querySelector('[data-sent="1"]').hidden,false);assert.equal(doc.querySelector('[data-sent="0"]').hidden,true);
  assert.equal(doc.querySelectorAll('.attendance-bar>div').length,3);
  console.log('React interaction checks passed');
 }finally{window.close();}

@@ -98,6 +98,21 @@ grep -q 'Enter a name and 1–20 seats.' "$tmp/body"
 [[ $(post -d action=response -d id="$id" -d attendance=1) == 200 ]]
 grep -q 'Attendance saved.' "$tmp/body"
 grep -q '1 of 2 attending' "$tmp/body"
+# Sent marker: starts unsent, can be marked and unmarked, and the page script's fetch gets 204
+grep -q 'Not sent yet' "$tmp/body"
+[[ $(post -d action=sent -d id="$id" -d sent=1) == 200 ]]
+grep -q 'Marked as sent.' "$tmp/body"
+grep -q '✓ Sent ' "$tmp/body"
+grep -q 'Mark as not sent' "$tmp/body"
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if($d->query("SELECT sent_at FROM invitations WHERE id='"$id"'")->fetchColumn()===null)exit(1);'
+[[ $(post -d action=sent -d id="$id" -d sent=0) == 200 ]]
+grep -q 'Marked as not sent.' "$tmp/body"
+php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));if($d->query("SELECT sent_at FROM invitations WHERE id='"$id"'")->fetchColumn()!==null)exit(1);'
+[[ $(status -b "$tmp/admin" -H 'X-Requested-With: fetch' --data-urlencode "csrf=$key" -d action=sent -d id="$id" -d sent=1 "$base/admin.php") == 204 ]]
+[[ $(status -b "$tmp/admin" -H 'X-Requested-With: fetch' --data-urlencode "csrf=$key" -d action=sent -d id=999999 -d sent=1 "$base/admin.php") == 404 ]]
+[[ $(status -b "$tmp/admin" "$base/admin.php?export=1") == 200 ]]
+grep -q 'Sent at' "$tmp/body"
+[[ $(status -b "$tmp/admin" "$base/admin.php") == 200 ]]
 [[ $(post -d action=revoke -d id="$id") == 200 ]]
 grep -q 'Invitation revoked.' "$tmp/body"
 [[ $(status -b "$tmp/cookies" "$url") == 200 ]]

@@ -3,6 +3,8 @@ declare(strict_types=1);
 require __DIR__.'/../app/bootstrap.php';
 $hash=getenv('WEDDING_ADMIN_HASH');
 if(!$hash){http_response_code(503);exit('Administrator not configured');}
+// Databases created before invitations could be marked as sent lack this column.
+if(!in_array('sent_at',db()->query('PRAGMA table_info(invitations)')->fetchAll(PDO::FETCH_COLUMN,1),true))db()->exec('ALTER TABLE invitations ADD COLUMN sent_at TEXT');
 $error='';$anchor='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  check_csrf();
@@ -61,6 +63,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if($r['attendance']!==$n){$d->prepare('UPDATE invitations SET attendance=?,responded_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$n,$id]);if($n!==null)$d->prepare('INSERT INTO responses(invitation_id,attendance) VALUES(?,?)')->execute([$id,$n]);}
    $d->commit();$_SESSION['saved']=[(int)$id,'Attendance saved.'];$anchor='#inv-'.(int)$id;}catch(Throwable $ex){$d->rollBack();$error='Unable to update response';}
   }
+  if($action==='sent'){
+   // Keeps the first sent time when marked again; the page script posts this when "Send on WhatsApp" is clicked.
+   $id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT);$on=($_POST['sent']??'')==='1';
+   $q=db()->prepare('UPDATE invitations SET sent_at=CASE WHEN ? THEN COALESCE(sent_at,CURRENT_TIMESTAMP) ELSE NULL END WHERE id=? AND revoked=0');$q->execute([$on?1:0,$id]);
+   if(($_SERVER['HTTP_X_REQUESTED_WITH']??'')==='fetch'){http_response_code($q->rowCount()?204:404);exit;}
+   if($q->rowCount()){$_SESSION['saved']=[(int)$id,$on?'Marked as sent.':'Marked as not sent.'];$anchor='#inv-'.(int)$id;}else $error='Invitation not found.';
+  }
   if($action==='revoke'){$q=db()->prepare('UPDATE invitations SET revoked=1 WHERE id=? AND revoked=0');$q->execute([(int)($_POST['id']??0)]);if($q->rowCount())$_SESSION['notice']='Invitation revoked. Its link no longer works.';}
  }
  if(!$error){header('Location: /admin.php'.$anchor,true,303);exit;}
@@ -70,12 +79,14 @@ $notice=$logged?($_SESSION['notice']??''):'';$saved=$logged&&is_array($_SESSION[
 $rows=$logged?db()->query('SELECT * FROM invitations ORDER BY revoked, id')->fetchAll():[];
 if($logged && isset($_GET['export'])){
  header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="wedding-guests.csv"');
- $out=fopen('php://output','w');fputcsv($out,['Invitation','Seats','Attending','Status','Responded at'],',','"','');
- foreach($rows as $r){$name=$r['name'];if(preg_match('/^[\\s]*[=+@-]/u',$name))$name="'".$name;fputcsv($out,[$name,$r['seats'],$r['attendance'],$r['revoked']?'Revoked':($r['attendance']===null?'Pending':'Responded'),$r['responded_at']],',','"','');}exit;
+ $out=fopen('php://output','w');fputcsv($out,['Invitation','Seats','Attending','Status','Responded at','Sent at'],',','"','');
+ foreach($rows as $r){$name=$r['name'];if(preg_match('/^[\\s]*[=+@-]/u',$name))$name="'".$name;fputcsv($out,[$name,$r['seats'],$r['attendance'],$r['revoked']?'Revoked':($r['attendance']===null?'Pending':'Responded'),$r['responded_at'],$r['sent_at']],',','"','');}exit;
 }
 $invited=$confirmed=$pending=$declined=0;
 foreach($rows as $r){if($r['revoked'])continue;$invited+=(int)$r['seats'];if($r['attendance']===null)$pending+=(int)$r['seats'];else{$confirmed+=(int)$r['attendance'];$declined+=(int)$r['seats']-(int)$r['attendance'];}}
 $active=count(array_filter($rows,fn($r)=>!$r['revoked']));
+$sentCount=count(array_filter($rows,fn($r)=>!$r['revoked']&&$r['sent_at']!==null));
+$sentWhen=fn(string $utc)=>(new DateTimeImmutable($utc,new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Africa/Lusaka'))->format('j M, H:i');
 $state=fn($r)=>$r['revoked']?'revoked':($r['attendance']===null?'pending':((int)$r['attendance']===0?'declined':'confirmed'));
 $status=fn($r)=>match($state($r)){'revoked'=>'Revoked','pending'=>'Awaiting reply','declined'=>'Not attending',default=>(int)$r['attendance'].' of '.(int)$r['seats'].' attending'};
 $seatOptions=function(int $current):string{$o='';for($i=1;$i<=20;$i++)$o.='<option'.($i===$current?' selected':'').'>'.$i.'</option>';return $o;};
@@ -93,16 +104,16 @@ $seatOptions=function(int $current):string{$o='';for($i=1;$i<=20;$i++)$o.='<opti
 <details class="panel"><summary>Add one guest</summary><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><label for="name">Invitation name</label><input id="name" name="name" maxlength="200" placeholder="e.g. Mr &amp; Mrs Banda" required><label for="seats">Number of guests</label><select id="seats" name="seats"><?=$seatOptions(1)?></select><br><button name="action" value="create">Create invitation</button></form></details>
 </section>
 <div id="admin-enhancements" data-invited="<?=$invited?>" data-confirmed="<?=$confirmed?>" data-pending="<?=$pending?>" data-declined="<?=$declined?>"></div>
-<div class="list-head"><h2>Invitations <span class="muted">(<?=$active?> active)</span></h2><a class="button secondary" href="?export=1">Download guest list (CSV)</a></div>
+<div class="list-head"><h2>Invitations <span class="muted">(<?=$active?> active · <?=$sentCount?> sent · <?=$active-$sentCount?> not sent yet)</span></h2><a class="button secondary" href="?export=1">Download guest list (CSV)</a></div>
 <?php if(!$rows):?><p class="empty">No invitations yet. Paste your guest list under <strong>Add many guests at once</strong> to create them.</p><?php endif;?>
 <div class="cards">
 <?php foreach($rows as $r): $id=(int)$r['id'];$url='https://prudence.namataa.xyz/?token='.$r['token'];?>
-<article id="inv-<?=$id?>" class="card state-<?=$state($r)?>" data-invitation data-state="<?=$state($r)?>">
+<article id="inv-<?=$id?>" class="card state-<?=$state($r)?>" data-invitation data-state="<?=$state($r)?>" data-sent="<?=$r['revoked']?'':($r['sent_at']!==null?'1':'0')?>">
 <div class="card-head"><h3><?=e($r['name'])?></h3><span class="pill"><?=e($status($r))?></span></div>
-<p class="muted seats"><?=(int)$r['seats']?> <?=(int)$r['seats']===1?'seat':'seats'?></p>
+<p class="muted seats"><?=(int)$r['seats']?> <?=(int)$r['seats']===1?'seat':'seats'?><?php if(!$r['revoked']):?> · <span class="sent-badge<?=$r['sent_at']!==null?' is-sent':''?>" data-sent-badge><?=$r['sent_at']!==null?'✓ Sent '.e($sentWhen($r['sent_at'])):'Not sent yet'?></span><?php endif;?></p>
 <?php if($saved&&$saved[0]===$id):?><p class="notice" role="status"><?=e($saved[1])?></p><?php endif;?>
 <?php if(!$r['revoked']):?>
-<div class="row actions"><a class="button" href="<?=e('https://wa.me/?text='.rawurlencode('Dear '.$r['name'].', you are invited to our wedding! '.$url))?>" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><button type="button" class="secondary" data-copy="<?=e($url)?>">Copy link</button><a href="<?=e($url)?>" target="_blank" rel="noopener noreferrer">Preview</a></div>
+<div class="row actions"><a class="button" href="<?=e('https://wa.me/?text='.rawurlencode('Dear '.$r['name'].', you are invited to our wedding! '.$url))?>" target="_blank" rel="noopener noreferrer" data-whatsapp>Send on WhatsApp</a><button type="button" class="secondary" data-copy="<?=e($url)?>">Copy link</button><form method="post" class="sent-form"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="id" value="<?=$id?>"><input type="hidden" name="sent" value="<?=$r['sent_at']!==null?'0':'1'?>"><button class="secondary" name="action" value="sent"><?=$r['sent_at']!==null?'Mark as not sent':'Mark as sent'?></button></form><a href="<?=e($url)?>" target="_blank" rel="noopener noreferrer">Preview</a></div>
 <details class="more"><summary>Manage</summary>
 <form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="id" value="<?=$id?>"><label for="att-<?=$id?>">Attendance</label><select id="att-<?=$id?>" name="attendance"><option value="pending" <?=$r['attendance']===null?'selected':''?>>Awaiting reply</option><?php for($n=0;$n<=$r['seats'];$n++):?><option value="<?=$n?>" <?=$r['attendance']!==null&&(int)$r['attendance']===$n?'selected':''?>><?=$n===0?'Not attending':$n.' attending'?></option><?php endfor;?></select><br><button name="action" value="response">Save attendance</button></form>
 <form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="id" value="<?=$id?>"><label for="name-<?=$id?>">Invitation name</label><input id="name-<?=$id?>" name="name" value="<?=e($r['name'])?>" maxlength="200" required><label for="seats-<?=$id?>">Number of guests</label><select id="seats-<?=$id?>" name="seats"><?=$seatOptions((int)$r['seats'])?></select><br><button name="action" value="edit">Save name and seats</button></form>
@@ -113,4 +124,7 @@ $seatOptions=function(int $current):string{$o='';for($i=1;$i<=20;$i++)$o.='<opti
 <?php endforeach;?>
 </div>
 <?php endif;?></main>
-<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied ✓';setTimeout(()=>{b.textContent='Copy link'},2000)}catch{prompt('Copy invitation link',b.dataset.copy)}}));</script><?php if($logged&&is_file(__DIR__."/assets/invitation.js")): ?><script defer src="/assets/invitation.js?v=<?=(int)filemtime(__DIR__.'/assets/invitation.js')?>"></script><?php endif;?></body></html>
+<script>
+// Clicking "Send on WhatsApp" marks the invitation as sent; "Mark as not sent" undoes it.
+document.querySelectorAll('[data-whatsapp]').forEach(a=>a.addEventListener('click',()=>{const card=a.closest('[data-invitation]'),f=card.querySelector('.sent-form');if(!f||f.elements.sent.value!=='1')return;const fd=new FormData(f);fd.set('action','sent');fetch('/admin.php',{method:'POST',body:fd,credentials:'same-origin',headers:{'X-Requested-With':'fetch'}}).then(r=>{if(!r.ok)return;card.dataset.sent='1';f.elements.sent.value='0';f.querySelector('button').textContent='Mark as not sent';const b=card.querySelector('[data-sent-badge]');b.textContent='✓ Sent just now';b.classList.add('is-sent');}).catch(()=>{});}));
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied ✓';setTimeout(()=>{b.textContent='Copy link'},2000)}catch{prompt('Copy invitation link',b.dataset.copy)}}));</script><?php if($logged&&is_file(__DIR__."/assets/invitation.js")): ?><script defer src="/assets/invitation.js?v=<?=(int)filemtime(__DIR__.'/assets/invitation.js')?>"></script><?php endif;?></body></html>

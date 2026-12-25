@@ -60,6 +60,8 @@ button.danger { @apply border border-red-800 bg-white text-red-800 hover:bg-red-
 .state-revoked { @apply opacity-60; }
 .state-revoked .pill { @apply bg-gray-200 text-gray-700; }
 .actions .button,.actions button { @apply px-4 py-2.5; }
+.sent-badge { @apply font-semibold text-amber-800; }
+.sent-badge.is-sent { @apply text-wedding-forest; }
 .more { @apply mt-3 border-t border-wedding-line pt-3; border-style:solid; }
 .more form { @apply mt-3 border-t border-dashed border-wedding-line pt-1; }
 .more form:first-of-type { @apply border-t-0; }
