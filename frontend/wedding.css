@@ -87,14 +87,16 @@ a { color: inherit; }
 .stop { @apply flex flex-col overflow-hidden rounded-[20px] border border-wedding-line bg-white shadow-wedding; }
 .stop picture { @apply block; }
 .stop img { @apply aspect-[16/10] object-cover; }
-.stop:first-child img { object-position:50% 45%; }
-.stop:last-child img { object-position:50% 78%; }
+.stop#wedding-talk img { object-position:50% 45%; }
+.stop#luncheon img { object-position:50% 78%; }
 .stop div { @apply flex-1 bg-white p-6; }
+.stop .stop-mark { @apply flex flex-none aspect-[16/10] items-center justify-center bg-wedding-green p-0 text-wedding-forest; }
 .stop h3 { font-size:clamp(29px,3.4vw,42px); }
 .stop .venue { @apply mt-3 text-[19px] font-bold; }
 .stop .time { @apply mb-0.5 mt-2 inline-block rounded-full bg-wedding-green px-3 py-1 text-[15px] font-semibold text-wedding-forest; }
 .stop .link { @apply mt-2.5 text-wedding-forest; }
-@screen tablet { .day,.programme { @apply grid-cols-2; } }
+@screen tablet { .programme { @apply grid-cols-3; } .day { @apply grid-cols-2; } .stop#luncheon { @apply col-span-2 flex-row; } .stop#luncheon picture { @apply w-1/2 flex-none; } .stop#luncheon img { @apply h-full w-full; } }
+@screen desktop { .day { @apply grid-cols-3; } .stop#luncheon { @apply col-span-1 flex-col; } .stop#luncheon picture { @apply w-auto; } .stop#luncheon img { @apply h-auto; } }
 .assistance { @apply mx-auto max-w-[1180px] rounded-t-[24px] bg-white; padding:clamp(28px,5vw,64px) var(--pad); }
 .assistance h2 { @apply mb-3.5; font-size:clamp(30px,4vw,44px); }
 .assistance p { @apply max-w-[65ch]; }

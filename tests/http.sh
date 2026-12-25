@@ -6,7 +6,7 @@ pid=''
 trap 'if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; rm -rf "$tmp"' EXIT
 export WEDDING_DB="$tmp/test.sqlite"
 export WEDDING_ADMIN_HASH="$(php -r 'echo password_hash("test-only-password", PASSWORD_DEFAULT);')"
-unset WEDDING_RSVP_DEADLINE WEDDING_LUNCHEON_TIME WEDDING_ORGANISER_WHATSAPP
+unset WEDDING_RSVP_DEADLINE WEDDING_LUNCHEON_TIME WEDDING_PHOTOS_TIME WEDDING_ORGANISER_WHATSAPP
 token=$(php -r '$d=new PDO("sqlite:".getenv("WEDDING_DB"));$d->exec(file_get_contents("database/schema.sql"));$t=bin2hex(random_bytes(24));$d->prepare("INSERT INTO invitations(name,seats,token) VALUES(?,?,?)")->execute(["Test Couple",2,$t]);echo $t;')
 php -S 127.0.0.1:8765 -t public >"$tmp/server.log" 2>&1 &
 pid=$!
@@ -18,6 +18,10 @@ csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head
 [[ $(status "$base/") == 200 ]]
 grep -q "Guest assistance" "$tmp/body"
 grep -q "Obama Kingdom Hall" "$tmp/body"
+grep -q "Glochi Events Centre 2" "$tmp/body"
+grep -q "q=-15.435674%2C28.338788" "$tmp/body"
+grep -q "The Orchard" "$tmp/body"
+grep -q "q=-15.346208%2C28.506278" "$tmp/body"
 grep -q '/assets/wedding.css?v=' "$tmp/body"
 if grep -q '<a href="#rsvp">RSVP</a>\|<summary>How do I RSVP?' "$tmp/body"; then exit 1; fi
 [[ $(status "$base/assets/wedding.css") == 200 ]]
