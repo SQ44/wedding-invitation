@@ -16,7 +16,8 @@ url="$base/?token=$token"
 status(){ curl -sS -o "$tmp/body" -w '%{http_code}' "$@"; }
 csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head -1; }
 [[ $(status "$base/") == 200 ]]
-grep -q "Guest assistance" "$tmp/body"
+grep -q "Guest Assistance" "$tmp/body"
+grep -q "<h3>Photo Session</h3>" "$tmp/body"
 grep -q "Obama Kingdom Hall" "$tmp/body"
 grep -q "Glochi Events Centre 2" "$tmp/body"
 grep -q "q=-15.435674%2C28.338788" "$tmp/body"
@@ -28,7 +29,9 @@ if grep -q '<a href="#rsvp">RSVP</a>\|<summary>How do I RSVP?' "$tmp/body"; then
 [[ $(status "$base/assets/wedding.css") == 200 ]]
 grep -q 'object-fit:contain' "$tmp/body"
 [[ $(status "$base/") == 200 ]]
-grep -q "12:30 PM" "$tmp/body"
+grep -q "1:30 PM" "$tmp/body"
+if grep -q "12:30 PM" "$tmp/body"; then exit 1; fi
+grep -q "11:45 AM" "$tmp/body"
 grep -q "https://wa.me/260974178303" "$tmp/body"
 grep -q "Please open your personalised invitation link" "$tmp/body"
 if grep -q 'name="attendance"' "$tmp/body"; then exit 1; fi

@@ -88,7 +88,7 @@ a { color: inherit; }
 .stop picture { @apply block; }
 .stop img { @apply aspect-[16/10] object-cover; }
 .stop#wedding-talk img { object-position:50% 45%; }
-.stop#luncheon img { object-position:50% 78%; }
+.stop#luncheon img { object-position:50% 60%; }
 .stop div { @apply flex-1 bg-white p-6; }
 .stop#photos img { object-position:50% 40%; }
 .stop h3 { font-size:clamp(29px,3.4vw,42px); }

@@ -19,7 +19,7 @@ function Countdown() {
     return () => { window.clearInterval(timer); document.documentElement.classList.remove('react-countdown'); if (fallback) fallback.hidden = false; };
   }, []);
   const done = time.every(n => n === 0);
-  useEffect(() => { if (done) document.getElementById('ch').textContent = 'Saturday 2 January 2027: the day is here'; }, [done]);
+  useEffect(() => { if (done) document.getElementById('ch').textContent = 'Saturday 2 January 2027: The Day Is Here'; }, [done]);
   return done ? <p className="count-today">Celebrate with us today!</p> : <div className="clock react-clock" role="timer" aria-live="off">
     {time.map((value, i) => <div className="clock-tile" key={i}><AnimatePresence mode="wait" initial={false}><motion.b key={value} initial={reduced()?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:0.19}}>{String(value).padStart(2,'0')}</motion.b></AnimatePresence><span>{['Days','Hours','Minutes','Seconds'][i]}</span></div>)}
   </div>;
