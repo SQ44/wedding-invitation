@@ -22,6 +22,7 @@ grep -q "Glochi Events Centre 2" "$tmp/body"
 grep -q "q=-15.435674%2C28.338788" "$tmp/body"
 grep -q "The Orchard" "$tmp/body"
 grep -q "q=-15.346208%2C28.506278" "$tmp/body"
+grep -q "/img/orchard.jpg" "$tmp/body"
 grep -q '/assets/wedding.css?v=' "$tmp/body"
 if grep -q '<a href="#rsvp">RSVP</a>\|<summary>How do I RSVP?' "$tmp/body"; then exit 1; fi
 [[ $(status "$base/assets/wedding.css") == 200 ]]

@@ -40,7 +40,7 @@ $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
 <meta property="og:image" content="https://prudence.namataa.xyz/img/couple.jpg">
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prudence &amp; Namataa's Wedding & Luncheon</title>
+<title>Prudence and Namataa's Wedding & Luncheon</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="/assets/wedding.css?v=<?= (int)filemtime(__DIR__.'/assets/wedding.css') ?>">
 </head>
@@ -50,8 +50,8 @@ $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
 <main id="main">
 <header class="hero">
 <div class="say">
-<p class="kicker">You’re invited</p>
-<h1>Prudence &amp; Namataa</h1>
+<p class="kicker">You are invited to:</p>
+<h1>Prudence and Namataa’s</h1>
 <p class="who">Wedding &amp; luncheon</p>
 <p class="when"><time datetime="2027-01-02T10:30:00+02:00">Saturday, 2 January 2027 · 10:30 AM</time><br>Lusaka, Zambia</p>
 <div class="go" id="rsvp">
@@ -94,7 +94,7 @@ $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
 <div class="day">
 <article id="wedding-talk" class="stop"><picture><?php if(is_file(__DIR__.'/../img/hall.webp')): ?><source type="image/webp" srcset="/img/hall.webp"><?php endif; ?><img src="/img/hall.jpg" loading="lazy" decoding="async" width="800" height="863" alt="The Kingdom Hall: a brown building with a green roof and a flowering bush by the door"></picture>
 <div><h3>Wedding talk</h3><p class="venue">Obama Kingdom Hall of Jehovah’s Witnesses</p><p>Chelstone Obama, Lusaka, Zambia</p><p class="time">10:30 AM · Saturday, 2 January 2027</p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.34517423712974%2C28.37476034626682">Get directions to Kingdom Hall</a></div></article>
-<article id="photos" class="stop"><div class="stop-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+<article id="photos" class="stop"><picture><?php if(is_file(__DIR__.'/../img/orchard.webp')): ?><source type="image/webp" srcset="/img/orchard.webp"><?php endif; ?><img src="/img/orchard.jpg" loading="lazy" decoding="async" width="800" height="1067" alt="A garden walkway under white pillars and dark beams strung with lights, lined with flower beds and lawn"></picture>
 <div><h3>Photo session</h3><p class="venue">The Orchard</p><p>Lusaka, Zambia</p><p class="time"><?= $photosTime!==''?e($photosTime):'Time to be confirmed' ?></p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.346208%2C28.506278">Get directions to The Orchard</a></div></article>
 <article id="luncheon" class="stop"><picture><?php if(is_file(__DIR__.'/../img/luncheon.webp')): ?><source type="image/webp" srcset="/img/luncheon.webp"><?php endif; ?><img src="/img/luncheon.jpg" loading="lazy" decoding="async" width="800" height="1003" alt="Long white tables dressed with white roses, gold chairs and draped curtains"></picture>
 <div><h3>Send-off luncheon</h3><p class="venue">Glochi Events Centre 2</p><p>Lusaka, Zambia</p><p class="time"><?= $luncheonTime!==''?e($luncheonTime):'Starting time to be confirmed' ?></p><a class="link" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=-15.435674%2C28.338788">Get directions to Glochi Events Centre 2</a></div></article>
