@@ -44,6 +44,13 @@ a { color: inherit; }
 .hero h1 { @apply mb-2.5 text-wedding-ink; font-size: clamp(44px,7vw,96px); letter-spacing: -.035em; line-height: 1.04; overflow-wrap: anywhere; }
 .hero .who { @apply font-wedding; font-size: clamp(24px,4vw,36px); line-height: 1.2; }
 .hero .when { @apply mt-6 font-medium; font-size: clamp(16px,2vw,20px); }
+.hero .theme { @apply mt-3 flex flex-nowrap items-center gap-2.5 font-medium; font-size: clamp(16px,2vw,20px); }
+.hero .theme strong { @apply text-wedding-forest; }
+.swatches { @apply inline-flex flex-none; }
+.swatches i { @apply -ml-1 inline-block h-5 w-5 rounded-full border-2 border-white first:ml-0; box-shadow: 0 0 0 1px #17201740; }
+.swatches .sage { @apply bg-wedding-sage; }
+.swatches .white { @apply bg-white; }
+.swatches .black { @apply bg-wedding-ink; }
 .hero .go { @apply mt-[22px] flex flex-wrap items-center gap-3; }
 .hero .go .link { @apply text-wedding-forest; }
 @screen desktop {

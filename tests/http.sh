@@ -17,6 +17,7 @@ status(){ curl -sS -o "$tmp/body" -w '%{http_code}' "$@"; }
 csrf(){ sed -n 's/.*name="csrf" value="\([a-f0-9]*\)".*/\1/p' "$tmp/body" | head -1; }
 [[ $(status "$base/") == 200 ]]
 grep -q "Guest Assistance" "$tmp/body"
+grep -q "Sage Green, White &amp; Black" "$tmp/body"
 grep -q "<h3>Photo Session</h3>" "$tmp/body"
 grep -q "Obama Kingdom Hall" "$tmp/body"
 grep -q "Glochi Events Centre 2" "$tmp/body"

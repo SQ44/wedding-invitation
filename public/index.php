@@ -54,6 +54,7 @@ $whatsapp=preg_match('/^[1-9][0-9]{7,14}$/D',$organiserPhone)
 <h1>Prudence and Namataa’s</h1>
 <p class="who">Wedding &amp; Luncheon</p>
 <p class="when"><time datetime="2027-01-02T10:30:00+02:00">Saturday, 2 January 2027 · 10:30 AM</time><br>Lusaka, Zambia</p>
+<p class="theme"><span class="swatches" aria-hidden="true"><i class="sage"></i><i class="white"></i><i class="black"></i></span><span><strong>Theme:</strong> Sage Green, White &amp; Black</span></p>
 <div class="go" id="rsvp">
 <?php if ($invite): ?>
 <section class="rsvp" aria-label="Your RSVP">
